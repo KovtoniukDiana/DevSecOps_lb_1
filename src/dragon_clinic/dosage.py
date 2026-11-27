@@ -4,9 +4,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
+from dragon_clinic.validation import validate_age, validate_species, validate_weight
+
 DOSE_PER_KG = {"fire": 2.0, "ice": 1.5}  # доза, мг на кг ваги
-MIN_WEIGHT_KG = 10                       # допустима вага, включно
-MAX_WEIGHT_KG = 5000                     # допустима вага, включно
 HATCHLING_BELOW_MONTHS = 36              # дитинча: молодше 3 років (< 36 міс.)
 HATCHLING_FACTOR = 0.5                   # дитинчатам — половина дози
 MAX_SINGLE_DOSE_MG = 4000                # максимальна разова доза, мг
@@ -18,16 +18,11 @@ def calculate_dose_mg(species: str, weight_kg: float, age_months: int) -> float:
 
     Максимум застосовують до остаточної дози, тобто після зменшення вдвічі
     для дитинчат: жоден дракон не отримує понад MAX_SINGLE_DOSE_MG.
+    Перевірку вхідних даних виконує модуль validation.
     """
-    if species not in DOSE_PER_KG:
-        raise ValueError(f"Невідомий вид дракона: {species!r}")
-    if not MIN_WEIGHT_KG <= weight_kg <= MAX_WEIGHT_KG:
-        raise ValueError(
-            f"Вага {weight_kg} кг поза допустимим діапазоном "
-            f"{MIN_WEIGHT_KG}–{MAX_WEIGHT_KG} кг"
-        )
-    if age_months < 0:
-        raise ValueError(f"Вік не може бути від'ємним: {age_months} міс.")
+    validate_species(species, DOSE_PER_KG)
+    validate_weight(weight_kg)
+    validate_age(age_months)
 
     dose = weight_kg * DOSE_PER_KG[species]
     if age_months < HATCHLING_BELOW_MONTHS:
