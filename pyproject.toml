@@ -5,3 +5,7 @@ pythonpath = ["src"]
 [tool.coverage.run]
 branch = true
 source = ["src"]
+
+[tool.mutmut]
+source_paths = ["src/"]
+pytest_add_cli_args_test_selection = ["tests/"]
