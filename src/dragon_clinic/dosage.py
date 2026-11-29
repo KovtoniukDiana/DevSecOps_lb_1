@@ -28,7 +28,7 @@ def calculate_dose_mg(species: str, weight_kg: float, age_months: int) -> float:
     if age_months < HATCHLING_BELOW_MONTHS:
         dose *= HATCHLING_FACTOR
     dose = min(dose, MAX_SINGLE_DOSE_MG)
-    return round(dose, DECIMALS)
+    return round(float(dose), DECIMALS)
 
 
 @dataclass(frozen=True)
